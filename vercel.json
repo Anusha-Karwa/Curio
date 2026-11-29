@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/audit", "destination": "/index.html" },
