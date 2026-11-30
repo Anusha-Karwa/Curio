@@ -13,13 +13,6 @@ Curio is an adaptive exam-prep companion for Class 10 Maths (CBSE). It keeps a m
   - **How we built it**: the case study on building Curio with AI
 - **Teachers:** "Teacher login" at the bottom of the menu (demo: `teacher@curio.school` / `class10`).
 
----|---|
-| `/` | The student app (tap **"Load a sample student"** on the welcome screen to explore instantly) |
-| `/admin` | Teacher dashboard (demo login: `teacher@curio.school` / `class10`) |
-| `/audit` | **Engine Audit**: an AI agent that audits Curio's own recommendation engine |
-| `/qa` | **Doubt-desk Auto QA**: transcript → interactions → speakers → audit → scorecard |
-| `/build` | **How we built Curio with AI**: the case study |
-
 ---
 
 ## What's inside
