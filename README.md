@@ -4,10 +4,16 @@
 
 Curio is an adaptive exam-prep companion for Class 10 Maths (CBSE). It keeps a model of what each student actually understands, finds *why* they get questions wrong, and decides what they should study next. Built at the **Agentic AI Hackathon by Product Space**, then iterated on for a week.
 
-**Live:** https://curio-edu.vercel.app
+**Live:** https://curio-edu.vercel.app (everything is in one app)
 
-| Page | What it shows |
-|---|---|
+- **Students:** tap **"Load a sample student"** on the welcome screen to explore instantly.
+- **AI Lab** (in the menu, or **"Explore the AI Lab"** on the welcome screen, with no sign-up needed) has three tabs:
+  - **Engine audit**: an AI agent that audits Curio's own recommendation engine
+  - **Desk QA**: transcript → interactions → speakers → audit → scorecard
+  - **How we built it**: the case study on building Curio with AI
+- **Teachers:** "Teacher login" at the bottom of the menu (demo: `teacher@curio.school` / `class10`).
+
+---|---|
 | `/` | The student app (tap **"Load a sample student"** on the welcome screen to explore instantly) |
 | `/admin` | Teacher dashboard (demo login: `teacher@curio.school` / `class10`) |
 | `/audit` | **Engine Audit**: an AI agent that audits Curio's own recommendation engine |
@@ -36,21 +42,21 @@ Curio is an adaptive exam-prep companion for Class 10 Maths (CBSE). It keeps a m
 - Booking doubt classes that appear on students' home screens
 
 ### Two AI systems built to audit and measure
-**Engine Audit (`/audit`)**: an evaluator agent over Curio's prescriptive recommendation engine.
+**Engine Audit (AI Lab → Engine audit)**: an evaluator agent over Curio's prescriptive recommendation engine.
 - Every recommendation is logged with mastery before and after
 - Funnel per recommendation source: recommended → started → completed → improved
 - 6 diagnostic checks (prerequisite blind spots, stuck loops, difficulty mismatch, forgetting, guess-inflated mastery, late-night drop-off), each with evidence and a root cause
 - Counterfactual replays estimate each fix's impact. **Agree & implement** switches the fix on in the live engine, with an approver and a change log
 - Includes a data-warehouse orchestration proposal (events → BigQuery → dbt → audit agent)
 
-**Doubt-desk Auto QA (`/qa`)**: a speech-to-insight pipeline.
+**Doubt-desk Auto QA (AI Lab → Desk QA)**: a speech-to-insight pipeline.
 - Splits one unlabelled transcript stream into separate interactions
 - Separates teacher and student with a 2-state hidden Markov model (word cues plus a turn-taking prior, Viterbi decoding)
 - Sets phone calls aside
 - Audits each interaction on wait time, new-student welcome, whether a check was suggested, and tone
 - Scorecard with real verbatims, plus agreement against a manual audit of 48 interactions (accuracy, Cohen's κ, every disagreement shown)
 
-> **Honest caveat:** the class dataset behind `/audit` (a 28-day replay of the engine's own rules) and the recording behind `/qa` are synthetic, built so every result has a known ground truth. The live recommendation log on `/audit` shows the real pipeline working on a student's own account.
+> **Honest caveat:** the class dataset behind the Engine audit (a 28-day replay of the engine's own rules) and the recording behind Desk QA are synthetic, built so every result has a known ground truth. The audit's live recommendation log shows the real pipeline working on a student's own account.
 
 ---
 
@@ -104,7 +110,7 @@ python3 scripts/build.py
 open index.html        # or: python3 -m http.server and visit http://localhost:8000
 ```
 
-**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin`, `/audit`, `/qa` and `/build` to the app.
+**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin` to the app, and sends older `/audit`, `/qa` and `/build` links to the matching AI Lab tab.
 
 ---
 

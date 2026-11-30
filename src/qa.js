@@ -116,8 +116,7 @@ function qaRawText(){ return QA.data.lines.map(l=>`[${fmtT(l.t)}] ${l.text}`).jo
 function vQA(){
   qaEnsure(); const segs=QA.segs, ev=QA.ev, inP=segs.filter(s=>!s.phone), ph=segs.filter(s=>s.phone);
   const pass = k => inP.filter(s=>s.audit.v[k]).length/Math.max(1,inP.length);
-  const head = `<div class="topbar">${S.onboarded?backBtn("Home","home"):"<span></span>"}<div class="row"><button class="btn ghost sm" onclick="go('audit')">🔎 Engine audit</button><button class="btn ghost sm" onclick="go('build')">📖 How we built Curio</button></div></div>
-  <div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Doubt-desk auto QA · speech-to-insight pipeline</span><h1>Is the doubt desk helping students?</h1>
+  const head = `<div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Doubt-desk auto QA · speech-to-insight pipeline</span><h1>Is the doubt desk helping students?</h1>
     <p class="muted">Coaching centres record their doubt desk, but the transcript is one long stream with no speaker labels, so nobody can review it at scale. This pipeline splits it into separate student interactions, tells the teacher apart from the student, sets phone calls aside, and audits every interaction against desk standards.</p>
     <span class="small muted">Today's recording: ${QA.data.lines.length} lines · ${fmtT(QA.data.lines[0].t)}–${fmtT(QA.data.lines.at(-1).t)} · audited against a manual review of ${ev.interactionsTrue} interactions</span></div><div class="mascot">🎙️</div></div>
   <div class="tab">${[["scorecard","Scorecard"],["pipeline","Pipeline"],["agreement","Agreement vs manual audit"],["own","Try your own transcript"],["traya","Why this maps to Traya"]].map(([k,l])=>`<button class="${QA.tab===k?"on":""}" onclick="QA.tab='${k}';render()">${l}</button>`).join("")}</div>`;

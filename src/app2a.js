@@ -1,9 +1,9 @@
 /* ===== Curio · shell, routing (back button works), theme ===== */
 let view = "home", P = {}, MODAL = null, entering = false, ignoreHash = null;
-const NAV = [["home",ICON.home,"Home"],["learn",ICON.learn,"Learn"],["play",ICON.play,"Play"],["focus",ICON.focus,"Focus"],["plan",ICON.plan,"Plan"],["saved",ICON.saved,"Saved"],["rewards",ICON.gift,"Rewards"]];
+const NAV = [["home",ICON.home,"Home"],["learn",ICON.learn,"Learn"],["play",ICON.play,"Play"],["focus",ICON.focus,"Focus"],["plan",ICON.plan,"Plan"],["saved",ICON.saved,"Saved"],["rewards",ICON.gift,"Rewards"],["lab",ICON.lab,"AI Lab"]];
 const SUB = {game:"play", lesson:"learn", topic:"learn", formulas:"learn", cards:"learn", revise:"learn", battle:"play", sprint:"play"};
-const hashOf = (v,p={}) => (v==="game" && p.g) ? `game-${p.g}` : (["topic","formulas","cards","lesson"].includes(v) && p.t) ? `${v}-${p.t}` : v;
-function parseHash(h){ const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
+const hashOf = (v,p={}) => (v==="lab") ? `lab-${p.tab||"audit"}` : (v==="game" && p.g) ? `game-${p.g}` : (["topic","formulas","cards","lesson"].includes(v) && p.t) ? `${v}-${p.t}` : v;
+function parseHash(h){ const lb=h.match(/^(?:lab-)?(audit|qa|build)$/); if (lb) return {v:"lab", p:{tab:lb[1]}}; if (h==="lab") return {v:"lab", p:{tab:"audit"}}; const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
 const isAdminPath = () => /\/admin\/?$/.test(location.pathname) || location.hash==="#admin";
 function go(v, params={}){
   MODAL = null; if (typeof REC_SOURCE!=="undefined") REC_SOURCE=null; view=v; P=params; entering=true;
@@ -28,7 +28,7 @@ applyTheme();
 function toast(msg){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
 const themeBtn = () => `<button class="iconbtn" onclick="toggleTheme()" aria-label="Switch to ${isDark()?"light":"dark"} mode" title="${isDark()?"Light":"Dark"} mode">${isDark()?ICON.sun:ICON.moon}</button>`;
 function renderNav(){
-  const bare = view==="quiz" || view==="onboard" || view==="admin" || (!S.onboarded && (view==="audit"||view==="build"||view==="qa"));
+  const bare = view==="quiz" || view==="onboard" || view==="admin" || (!S.onboarded && view==="lab");
   const side=$("side"); side.hidden = bare; $("stage").classList.toggle("full", bare);
   if (bare) return;
   const active = SUB[view]||view, sj=SUBJECTS[CUR_SUBJECT];
@@ -36,20 +36,17 @@ function renderNav(){
     <button class="subj" onclick="openModal('subject')"><span class="temoji" style="width:40px;height:40px;background:var(--surface)">${sj.e}</span><span><b>${sj.short}</b><span>${sj.grade} · switch subject ▾</span></span></button>
     ${NAV.map(([k,ic,l])=>`<button class="nav ${active===k?"on":""}" onclick="go('${k}')"><span class="ic">${ic}</span>${l}</button>`).join("")}
     <div class="sidefoot"><button class="statrow" onclick="go('rewards')" title="Streak, coins and bolts. Open Rewards"><b title="Day streak">🔥 ${odo("s1",S.streak)}</b><b title="Coins">🪙 ${odo("s2",S.credits)}</b><b title="Bolts (spend on coupons)">⚡ ${odo("s3",bolts())}</b></button>
-      <div class="row" style="gap:8px">${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings" title="Settings">${GEAR}</button><button class="tlink" style="margin-left:auto" onclick="go('admin')">Teacher login</button></div>
-      <div class="row" style="gap:10px;padding:0 4px"><button class="tlink" style="padding:0" onclick="go('audit')">🔎 Engine audit</button><button class="tlink" style="padding:0" onclick="go('qa')">🎙️ Desk QA</button><button class="tlink" style="padding:0" onclick="go('build')">📖 How we built it</button></div></div>`;
+      <div class="row" style="gap:8px">${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings" title="Settings">${GEAR}</button><button class="tlink" style="margin-left:auto" onclick="go('admin')">Teacher login</button></div></div>`;
 }
 function mobTop(){ return `<div class="mobtop"><button class="logo" style="padding:0" onclick="go('home')"><span class="mk">c</span><span>curio</span></button><div class="row" style="gap:6px"><button class="pill" onclick="go('rewards')">⚡ ${bolts()}</button>${bellBtn()}${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings">${GEAR}</button></div></div>`; }
 function backBtn(label, v, p={}){ return `<button class="back" onclick="go('${v}',${JSON.stringify(p).replace(/"/g,"'")})">← ${label}</button>`; }
 function pills(){ return ""; }
 function render(){
   if (isAdminPath() && view!=="admin" && !render._admin) { render._admin=true; view="admin"; }
-  if (/\/audit\/?$/.test(location.pathname) && !render._audit) { render._audit=true; view="audit"; }
-  if (/\/build\/?$/.test(location.pathname) && !render._build) { render._build=true; view="build"; }
-  if (/\/qa\/?$/.test(location.pathname) && !render._qa) { render._qa=true; view="qa"; }
-  if (!S.onboarded && !["quiz","report","admin","audit","build","qa"].includes(view)) view = "onboard";
+  { const m=location.pathname.match(/\/(audit|qa|build)\/?$/); if (m && !render._lab) { render._lab=true; view="lab"; P={tab:m[1]}; } }
+  if (!S.onboarded && !["quiz","report","admin","lab"].includes(view)) view = "onboard";
   renderNav();
-  const fn = {home:vHome, onboard:vOnboard, learn:vLearn, topic:vTopic, quiz:vQuiz, report:vReport, revise:vRevise, formulas:vFormulas, cards:vCards, play:vPlay, battle:vBattle, sprint:vSprint, focus:vFocus, plan:vPlan, admin:vAdmin, audit:vAudit, build:vBuild, qa:vQA, lesson:vLesson, saved:vSaved, game:vGame, rewards:vRewards}[view] || vHome;
+  const fn = {home:vHome, onboard:vOnboard, learn:vLearn, topic:vTopic, quiz:vQuiz, report:vReport, revise:vRevise, formulas:vFormulas, cards:vCards, play:vPlay, battle:vBattle, sprint:vSprint, focus:vFocus, plan:vPlan, admin:vAdmin, lab:vLab, lesson:vLesson, saved:vSaved, game:vGame, rewards:vRewards}[view] || vHome;
   const pc=$("peekcard"); if (pc) pc.style.opacity=0;
   const app=$("app");
   app.innerHTML = (["quiz","onboard","admin","focus"].includes(view)?"":mobTop()) + fn();
@@ -109,7 +106,8 @@ function vOnboard(){
     </div>
     <p class="small muted">The Foundation Check covers ideas from earlier classes (integers, algebra, equations, roots, factorising, ratio, angles, Pythagoras) that Class 10 builds on. Your score decides where your path starts.</p>
     <div class="row"><button class="btn" onclick="S.name=($('nm').value.trim()||'Champ');save();startDiag()">Start Foundation Check →</button>
-    <button class="btn ghost sm" onclick="loadDemo()">Load a sample student (demo)</button></div>
+    <button class="btn ghost sm" onclick="loadDemo()">Load a sample student (demo)</button>
+    <button class="btn ghost sm" onclick="go('lab',{tab:'audit'})">🧪 Explore the AI Lab</button></div>
   </div>`;
 }
 
@@ -211,6 +209,14 @@ function vTopic(){
 
 /* ---------- revise: separate formula sheet & flashcard pages ---------- */
 function vRevise(){ return vLearn(); }
+const LAB_TABS=[["audit","🔎 Engine audit","Is Curio's recommendation engine right? An agent that audits it."],["qa","🎙️ Desk QA","Turning a raw doubt-desk recording into a scorecard."],["build","📖 How we built it","The case study: building Curio with AI."]];
+function vLab(){
+  const tab=LAB_TABS.some(t=>t[0]===P.tab)?P.tab:"audit";
+  return `<div class="topbar">${S.onboarded?backBtn("Home","home"):`<button class="back" onclick="go('onboard')">← Welcome</button>`}${S.onboarded?pills():""}</div>
+  <div class="col" style="gap:4px"><span class="eyebrow">AI Lab</span><h1>Behind Curio 🧪</h1><p class="muted">The AI systems that check Curio's own work, and the story of how it was built.</p></div>
+  <div class="labtabs">${LAB_TABS.map(([k,l,d])=>`<button class="labtab ${tab===k?"on":""}" onclick="go('lab',{tab:'${k}'})"><b>${l}</b><span class="tiny muted">${d}</span></button>`).join("")}</div>
+  ${tab==="audit"?vAudit():tab==="qa"?vQA():vBuild()}`;
+}
 function vFormulas(){
   const t=P.t; if (!TOPICS[t]) return vRevise();
   const i=TOPIC_LIST.indexOf(t), prev=TOPIC_LIST[i-1], next=TOPIC_LIST[i+1];

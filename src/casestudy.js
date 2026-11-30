@@ -14,8 +14,7 @@ const BUILD_TIMELINE = [
 function vBuild(){
   const who = w => w==="human"?`<span class="chip brand">Human-led</span>`:w==="ai"?`<span class="chip ai">AI-built</span>`:`<span class="chip">Human + AI</span>`;
   const stats=[["25","concepts in the graph"],["23","named misconceptions"],["70","hand-written questions"],["5,500","generated questions verified"],["21","Error Detective cases"],["13+","published versions"]];
-  return `<div class="topbar">${S.onboarded?backBtn("Home","home"):"<span></span>"}<div class="row"><button class="btn ghost sm" onclick="go('audit')">🔎 Engine audit</button><button class="btn ghost sm" onclick="go('qa')">🎙️ Desk QA</button></div></div>
-  <div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Case study</span><h1>How we built Curio with AI</h1>
+  return `<div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Case study</span><h1>How we built Curio with AI</h1>
     <p class="muted">Built by two people working with Claude as a coding and content partner: a working adaptive tutor in hackathon hours, then a week of iteration. This page shows how we split the work, where we overruled the AI, and how we checked what it produced.</p></div><div class="mascot">🛠️</div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">${stats.map(([n,l])=>`<div class="card stat soft"><b>${n}</b><span class="small muted">${l}</span></div>`).join("")}</div>
   <div class="card soft col"><h2>How we split the work</h2><div class="grid g2">

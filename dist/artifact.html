@@ -406,6 +406,13 @@ input[type=range].scrub::-moz-range-thumb{width:16px;height:16px;border-radius:5
 .tx .who{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .verbatim{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-left:3px solid var(--coral);background:var(--surface);border-radius:0 12px 12px 0;box-shadow:inset 0 0 0 1px var(--line)}
 @media (max-width:600px){.tx{grid-template-columns:1fr;gap:0}}
+
+/* ===== AI Lab ===== */
+.labtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.labtab{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:18px;border:2px solid var(--line);background:var(--surface);transition:border-color .25s var(--ease),transform .25s var(--ease)}
+.labtab:hover{transform:translateY(-2px);border-color:var(--brand)}
+.labtab.on{border-color:var(--brand);background:var(--brand-soft)}
+@media (max-width:700px){.labtabs{grid-template-columns:1fr}}
 </style>
 <nav class="side" id="side" aria-label="Main"></nav>
 <main class="stage" id="stage"><div class="wrap" id="app"></div></main>
@@ -1220,6 +1227,7 @@ const ICON = {
   play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   focus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
   plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></svg>',
   gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>',
   saved:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
   sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -1659,10 +1667,10 @@ function vRewards(){
 
 /* ===== Curio · shell, routing (back button works), theme ===== */
 let view = "home", P = {}, MODAL = null, entering = false, ignoreHash = null;
-const NAV = [["home",ICON.home,"Home"],["learn",ICON.learn,"Learn"],["play",ICON.play,"Play"],["focus",ICON.focus,"Focus"],["plan",ICON.plan,"Plan"],["saved",ICON.saved,"Saved"],["rewards",ICON.gift,"Rewards"]];
+const NAV = [["home",ICON.home,"Home"],["learn",ICON.learn,"Learn"],["play",ICON.play,"Play"],["focus",ICON.focus,"Focus"],["plan",ICON.plan,"Plan"],["saved",ICON.saved,"Saved"],["rewards",ICON.gift,"Rewards"],["lab",ICON.lab,"AI Lab"]];
 const SUB = {game:"play", lesson:"learn", topic:"learn", formulas:"learn", cards:"learn", revise:"learn", battle:"play", sprint:"play"};
-const hashOf = (v,p={}) => (v==="game" && p.g) ? `game-${p.g}` : (["topic","formulas","cards","lesson"].includes(v) && p.t) ? `${v}-${p.t}` : v;
-function parseHash(h){ const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
+const hashOf = (v,p={}) => (v==="lab") ? `lab-${p.tab||"audit"}` : (v==="game" && p.g) ? `game-${p.g}` : (["topic","formulas","cards","lesson"].includes(v) && p.t) ? `${v}-${p.t}` : v;
+function parseHash(h){ const lb=h.match(/^(?:lab-)?(audit|qa|build)$/); if (lb) return {v:"lab", p:{tab:lb[1]}}; if (h==="lab") return {v:"lab", p:{tab:"audit"}}; const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
 const isAdminPath = () => /\/admin\/?$/.test(location.pathname) || location.hash==="#admin";
 function go(v, params={}){
   MODAL = null; if (typeof REC_SOURCE!=="undefined") REC_SOURCE=null; view=v; P=params; entering=true;
@@ -1687,7 +1695,7 @@ applyTheme();
 function toast(msg){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
 const themeBtn = () => `<button class="iconbtn" onclick="toggleTheme()" aria-label="Switch to ${isDark()?"light":"dark"} mode" title="${isDark()?"Light":"Dark"} mode">${isDark()?ICON.sun:ICON.moon}</button>`;
 function renderNav(){
-  const bare = view==="quiz" || view==="onboard" || view==="admin" || (!S.onboarded && (view==="audit"||view==="build"||view==="qa"));
+  const bare = view==="quiz" || view==="onboard" || view==="admin" || (!S.onboarded && view==="lab");
   const side=$("side"); side.hidden = bare; $("stage").classList.toggle("full", bare);
   if (bare) return;
   const active = SUB[view]||view, sj=SUBJECTS[CUR_SUBJECT];
@@ -1695,20 +1703,17 @@ function renderNav(){
     <button class="subj" onclick="openModal('subject')"><span class="temoji" style="width:40px;height:40px;background:var(--surface)">${sj.e}</span><span><b>${sj.short}</b><span>${sj.grade} · switch subject ▾</span></span></button>
     ${NAV.map(([k,ic,l])=>`<button class="nav ${active===k?"on":""}" onclick="go('${k}')"><span class="ic">${ic}</span>${l}</button>`).join("")}
     <div class="sidefoot"><button class="statrow" onclick="go('rewards')" title="Streak, coins and bolts. Open Rewards"><b title="Day streak">🔥 ${odo("s1",S.streak)}</b><b title="Coins">🪙 ${odo("s2",S.credits)}</b><b title="Bolts (spend on coupons)">⚡ ${odo("s3",bolts())}</b></button>
-      <div class="row" style="gap:8px">${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings" title="Settings">${GEAR}</button><button class="tlink" style="margin-left:auto" onclick="go('admin')">Teacher login</button></div>
-      <div class="row" style="gap:10px;padding:0 4px"><button class="tlink" style="padding:0" onclick="go('audit')">🔎 Engine audit</button><button class="tlink" style="padding:0" onclick="go('qa')">🎙️ Desk QA</button><button class="tlink" style="padding:0" onclick="go('build')">📖 How we built it</button></div></div>`;
+      <div class="row" style="gap:8px">${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings" title="Settings">${GEAR}</button><button class="tlink" style="margin-left:auto" onclick="go('admin')">Teacher login</button></div></div>`;
 }
 function mobTop(){ return `<div class="mobtop"><button class="logo" style="padding:0" onclick="go('home')"><span class="mk">c</span><span>curio</span></button><div class="row" style="gap:6px"><button class="pill" onclick="go('rewards')">⚡ ${bolts()}</button>${bellBtn()}${themeBtn()}<button class="iconbtn" onclick="openModal('settings')" aria-label="Settings">${GEAR}</button></div></div>`; }
 function backBtn(label, v, p={}){ return `<button class="back" onclick="go('${v}',${JSON.stringify(p).replace(/"/g,"'")})">← ${label}</button>`; }
 function pills(){ return ""; }
 function render(){
   if (isAdminPath() && view!=="admin" && !render._admin) { render._admin=true; view="admin"; }
-  if (/\/audit\/?$/.test(location.pathname) && !render._audit) { render._audit=true; view="audit"; }
-  if (/\/build\/?$/.test(location.pathname) && !render._build) { render._build=true; view="build"; }
-  if (/\/qa\/?$/.test(location.pathname) && !render._qa) { render._qa=true; view="qa"; }
-  if (!S.onboarded && !["quiz","report","admin","audit","build","qa"].includes(view)) view = "onboard";
+  { const m=location.pathname.match(/\/(audit|qa|build)\/?$/); if (m && !render._lab) { render._lab=true; view="lab"; P={tab:m[1]}; } }
+  if (!S.onboarded && !["quiz","report","admin","lab"].includes(view)) view = "onboard";
   renderNav();
-  const fn = {home:vHome, onboard:vOnboard, learn:vLearn, topic:vTopic, quiz:vQuiz, report:vReport, revise:vRevise, formulas:vFormulas, cards:vCards, play:vPlay, battle:vBattle, sprint:vSprint, focus:vFocus, plan:vPlan, admin:vAdmin, audit:vAudit, build:vBuild, qa:vQA, lesson:vLesson, saved:vSaved, game:vGame, rewards:vRewards}[view] || vHome;
+  const fn = {home:vHome, onboard:vOnboard, learn:vLearn, topic:vTopic, quiz:vQuiz, report:vReport, revise:vRevise, formulas:vFormulas, cards:vCards, play:vPlay, battle:vBattle, sprint:vSprint, focus:vFocus, plan:vPlan, admin:vAdmin, lab:vLab, lesson:vLesson, saved:vSaved, game:vGame, rewards:vRewards}[view] || vHome;
   const pc=$("peekcard"); if (pc) pc.style.opacity=0;
   const app=$("app");
   app.innerHTML = (["quiz","onboard","admin","focus"].includes(view)?"":mobTop()) + fn();
@@ -1768,7 +1773,8 @@ function vOnboard(){
     </div>
     <p class="small muted">The Foundation Check covers ideas from earlier classes (integers, algebra, equations, roots, factorising, ratio, angles, Pythagoras) that Class 10 builds on. Your score decides where your path starts.</p>
     <div class="row"><button class="btn" onclick="S.name=($('nm').value.trim()||'Champ');save();startDiag()">Start Foundation Check →</button>
-    <button class="btn ghost sm" onclick="loadDemo()">Load a sample student (demo)</button></div>
+    <button class="btn ghost sm" onclick="loadDemo()">Load a sample student (demo)</button>
+    <button class="btn ghost sm" onclick="go('lab',{tab:'audit'})">🧪 Explore the AI Lab</button></div>
   </div>`;
 }
 
@@ -1870,6 +1876,14 @@ function vTopic(){
 
 /* ---------- revise: separate formula sheet & flashcard pages ---------- */
 function vRevise(){ return vLearn(); }
+const LAB_TABS=[["audit","🔎 Engine audit","Is Curio's recommendation engine right? An agent that audits it."],["qa","🎙️ Desk QA","Turning a raw doubt-desk recording into a scorecard."],["build","📖 How we built it","The case study: building Curio with AI."]];
+function vLab(){
+  const tab=LAB_TABS.some(t=>t[0]===P.tab)?P.tab:"audit";
+  return `<div class="topbar">${S.onboarded?backBtn("Home","home"):`<button class="back" onclick="go('onboard')">← Welcome</button>`}${S.onboarded?pills():""}</div>
+  <div class="col" style="gap:4px"><span class="eyebrow">AI Lab</span><h1>Behind Curio 🧪</h1><p class="muted">The AI systems that check Curio's own work, and the story of how it was built.</p></div>
+  <div class="labtabs">${LAB_TABS.map(([k,l,d])=>`<button class="labtab ${tab===k?"on":""}" onclick="go('lab',{tab:'${k}'})"><b>${l}</b><span class="tiny muted">${d}</span></button>`).join("")}</div>
+  ${tab==="audit"?vAudit():tab==="qa"?vQA():vBuild()}`;
+}
 function vFormulas(){
   const t=P.t; if (!TOPICS[t]) return vRevise();
   const i=TOPIC_LIST.indexOf(t), prev=TOPIC_LIST[i-1], next=TOPIC_LIST[i+1];
@@ -2417,18 +2431,19 @@ const PAGE_HELP = {
   sprint:"Mental Maths Sprint: answer as many quick questions as you can in 30 seconds.",
   focus:"Focus room: a 25-minute Pomodoro with a 5-minute break. Switching tabs pauses the timer. You can also start a Google Meet to study with friends.",
   plan:"Plan shows your yearly activity timeline, recent sheets, this week's schedule and the month-by-month plan until boards.",
+  lab:"AI Lab has three tabs: Engine audit (an agent that checks whether Curio's study recommendations actually work), Desk QA (turns a raw doubt-desk recording into a scorecard), and How we built it (the case study).",
   rewards:"Rewards: your ⚡ bolts wallet (1,000 ⚡ = ₹10), swap 🪙 coins into bolts, and a coupon shop (Crossword, Timezone, stationery, treats). Redeem a coupon and scratch the card to reveal your code.",
   saved:"Saved lists the topics and papers you've bookmarked, so you can jump straight back in.",
   report:"This is your report: score, concept-by-concept mastery, the questions you missed and where the understanding broke, plus a revision questionnaire made just for you.",
   quiz:"You're in a paper. Use the question boxes on the right to jump to any question: blue is current, green is answered, red is skipped or marked. Press Submit paper when you're done.",
 };
-const GUIDE_TEXT = `Curio is a learning website for Class 10 Maths (CBSE). Menu (left sidebar on desktop, bottom bar on phones): Home, Learn, Play, Focus, Plan, Saved, Rewards. Top-left bell = notifications (streak alerts, reviews due, foundation gaps, teacher classes). Bottom of sidebar: streak 🔥, coins 🪙 (bonus for passing papers 7/10+, games; 1 coin = 10 bolts), bolts ⚡ (+10 per correct answer, +2 per flashcard; 1,000 ⚡ = ₹10, spend on coupons like Crossword books or Timezone arcade on the Rewards page), one light/dark mode button, settings ⚙️ (reminder time, show Kuri, focus sound, demo controls), Teacher login.
+const GUIDE_TEXT = `Curio is a learning website for Class 10 Maths (CBSE). Menu (left sidebar on desktop, bottom bar on phones): Home, Learn, Play, Focus, Plan, Saved, Rewards, AI Lab (Engine audit, Desk QA, How we built it). Top-left bell = notifications (streak alerts, reviews due, foundation gaps, teacher classes). Bottom of sidebar: streak 🔥, coins 🪙 (bonus for passing papers 7/10+, games; 1 coin = 10 bolts), bolts ⚡ (+10 per correct answer, +2 per flashcard; 1,000 ⚡ = ₹10, spend on coupons like Crossword books or Timezone arcade on the Rewards page), one light/dark mode button, settings ⚙️ (reminder time, show Kuri, focus sound, demo controls), Teacher login.
 Learn → chapter → lesson page (notes, worked examples with a step slider, common mistakes, Physics Wallah YouTube videos, bookmark, share) → 'Go to practice sheets' → chapter page with tabs: Papers (5 practice papers: answer shown after each question; 5 test papers: exam mode, unlock after scoring 7/10 on the matching practice paper), By difficulty (Easy, Medium, Hard, HOTS, Case-based; 5 quick correct answers raise the level), Concepts (practise a single concept), Formulas & flashcards.
 Papers are timed (practice 15 min, test 20 min). A question palette on the right lets you jump to any question: blue current, green answered, red skipped or marked for review. 'Hear it' explains the question in Hindi. Sure/Unsure/Guessing tags and 'Show your thinking' help Curio detect misconceptions.
 After a paper: a report with the missed questions, where the knowledge broke, root causes, an AI personal feedback, and an instant revision questionnaire; after revision you rate each concept 'I'm good at it' or 'Need more practice', which generates more questions.
 Credits: earned only when you score 7/10 or more on a paper (once per paper). Streak: solve at least one sheet a day. Daily review (Home) mixes due concepts from every chapter (spaced repetition). 'Practise weakest' lets you pick one chapter or all chapters.
 Play: Root Catcher, Error Detective, Trig Memory Match, Line Meet, Shadow Height, Class Battle, Mental Maths Sprint (30 s). Focus: 25-min Pomodoro, tab switching pauses the timer, Google Meet button. Plan: activity timeline (GitHub-style), recent sheets, weekly and yearly plan. Saved: bookmarked topics and papers.`;
-const NAVS = {rewards:"Rewards", home:"Home", learn:"Learn", play:"Play", focus:"Focus room", plan:"Plan", saved:"Saved", lesson:"the lesson", topic:"the chapter page", admin:"Teacher login"};
+const NAVS = {lab:"AI Lab", rewards:"Rewards", home:"Home", learn:"Learn", play:"Play", focus:"Focus room", plan:"Plan", saved:"Saved", lesson:"the lesson", topic:"the chapter page", admin:"Teacher login"};
 function localAnswer(q){
   const t=q.toLowerCase(), ct=continueTopic(), w=[...ALLTOPIC].sort((a,b)=>mastery(a)-mastery(b))[0];
   const has=(...k)=>k.some(x=>t.includes(x));
@@ -2468,7 +2483,7 @@ GUIDE: ${GUIDE_TEXT}
 CURRENT PAGE: ${view} (${PAGE_HELP[view]||""})
 STUDENT: ${S.name}, streak ${S.streak}, credits ${S.credits}, weakest concept ${CONCEPTS[w].n} ${pct(mastery(w))}%, ${dueConcepts().length} concepts due for review, local time ${new Date(now()).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}.
 QUESTION: ${text}
-Return ONLY JSON: {"reply": string, "page": one of "home","learn","lesson","topic","play","focus","plan","saved","rewards","none"}`, {modelTier:"quick"});
+Return ONLY JSON: {"reply": string, "page": one of "home","learn","lesson","topic","play","focus","plan","saved","rewards","lab","none"}`, {modelTier:"quick"});
       if (out && out.reply) { const ct=continueTopic(); const pg=out.page; ans={text:out.reply}; if (pg && pg!=="none" && pg!==view) ans.nav={label:`Take me to ${NAVS[pg]||pg}`, fn: (pg==="lesson"||pg==="topic") ? `go('${pg}',{t:'${ct}'})` : `go('${pg}')`}; }
     } catch(e){ ans=null; }
   }
@@ -2598,7 +2613,7 @@ function teacherDash(){
     ${cal.length?`<div class="heat"><table><thead><tr><th style="text-align:left">Level</th><th>Attempts</th><th>Success</th><th>Target</th><th>Status</th></tr></thead><tbody>${cal.map(([l,v])=>{const tgt={found:.65,easy:.85,medium:.7,hard:.55,hots:.4,case:.6,multi:.45,review:.75}[l]||.6; const s=v.c/v.n; return `<tr><td class="nm">${LEVEL_LABEL[l]||l}</td><td>${v.n}</td><td>${pct(s)}%</td><td>${pct(tgt)}%</td><td>${Math.abs(s-tgt)<=.15?"✅ Calibrated":s>tgt?"⬆️ Too easy":"⬇️ Too hard"}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="small muted">Fills in as students practise.</p>`}</div>`; }
   return `<div class="topbar"><div class="row"><span class="logo" style="padding:0"><span class="mk">c</span>curio</span><span class="chip brand">Teacher</span></div><div class="row">${themeBtn()}<button class="btn ghost sm" onclick="teacherLogout()">Log out</button></div></div>
   <div class="col" style="gap:2px"><span class="eyebrow">Class 10-A · ${SUBJECTS[CUR_SUBJECT].n}</span><h1>Class dashboard</h1></div>
-  <div class="tab">${[["overview","Overview"],["groups","🧩 Groups"],["heat","Heatmap"],["sessions","Classes"],["quality","Question quality"]].map(([k,l])=>`<button class="${TV.tab===k?"on":""}" onclick="TV.tab='${k}';TV.sched=null;render()">${l}</button>`).join("")}<button onclick="go('audit')">🔎 Engine audit</button><button onclick="go('qa')">🎙️ Desk QA</button></div>
+  <div class="tab">${[["overview","Overview"],["groups","🧩 Groups"],["heat","Heatmap"],["sessions","Classes"],["quality","Question quality"]].map(([k,l])=>`<button class="${TV.tab===k?"on":""}" onclick="TV.tab='${k}';TV.sched=null;render()">${l}</button>`).join("")}<button onclick="go('lab',{tab:'audit'})">🔎 Engine audit</button><button onclick="go('lab',{tab:'qa'})">🎙️ Desk QA</button></div>
   ${body}`;
 }
 async function scheduleSession(key){
@@ -2804,8 +2819,7 @@ async function downloadAudit(){
 let AUDTAB="report";
 function vAudit(){
   const sevChip = s => `<span class="chip ${s==="high"?"hard":s==="medium"?"medium":"easy"}">${s} severity</span>`;
-  const head = `<div class="topbar">${S.onboarded?backBtn("Home","home"):"<span></span>"}<div class="row"><button class="btn ghost sm" onclick="go('qa')">🎙️ Desk QA</button><button class="btn ghost sm" onclick="go('build')">📖 How we built Curio</button>${AUD.res?`<button class="btn ghost sm" onclick="downloadAudit()">⬇️ Download report</button>`:""}</div></div>
-  <div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">AI audit agent · independent review</span><h1>Is Curio's recommendation engine actually right?</h1>
+  const head = `<div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">AI audit agent · independent review</span><h1>Is Curio's recommendation engine actually right?</h1>
     <p class="muted">Curio's engine decides what each student should study next (daily reviews, weakest concepts, Fix-it sheets, nudges). This agent audits those recommendations against what really happened afterwards, finds where they fall short and why, estimates the impact of each fix by replaying the data, and switches agreed fixes on in the live engine.</p>
     <div class="row">${AUD.state==="running"?`<button class="btn" disabled><span class="loader"></span> Auditing…</button>`:`<button class="btn" onclick="runAudit()">${AUD.res?"↻ Re-run audit":"▶ Run the audit"}</button>`}<span class="small muted">Dataset: 6 students × 28 days of the engine's own rules${(S.recLog||[]).length?` + ${(S.recLog||[]).length} live recommendations from this account`:""}</span></div></div><div class="mascot">🔎</div></div>`;
   if (AUD.state==="running") return head+`<div class="card soft col">${AUD_STEPS.map((s,i)=>`<div class="row" style="gap:10px;opacity:${i<=AUD.step?1:.4}">${i<AUD.step?"✅":i===AUD.step?'<span class="loader"></span>':"⏳"}<span>${s}</span></div>`).join("")}</div>`;
@@ -2984,8 +2998,7 @@ function qaRawText(){ return QA.data.lines.map(l=>`[${fmtT(l.t)}] ${l.text}`).jo
 function vQA(){
   qaEnsure(); const segs=QA.segs, ev=QA.ev, inP=segs.filter(s=>!s.phone), ph=segs.filter(s=>s.phone);
   const pass = k => inP.filter(s=>s.audit.v[k]).length/Math.max(1,inP.length);
-  const head = `<div class="topbar">${S.onboarded?backBtn("Home","home"):"<span></span>"}<div class="row"><button class="btn ghost sm" onclick="go('audit')">🔎 Engine audit</button><button class="btn ghost sm" onclick="go('build')">📖 How we built Curio</button></div></div>
-  <div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Doubt-desk auto QA · speech-to-insight pipeline</span><h1>Is the doubt desk helping students?</h1>
+  const head = `<div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Doubt-desk auto QA · speech-to-insight pipeline</span><h1>Is the doubt desk helping students?</h1>
     <p class="muted">Coaching centres record their doubt desk, but the transcript is one long stream with no speaker labels, so nobody can review it at scale. This pipeline splits it into separate student interactions, tells the teacher apart from the student, sets phone calls aside, and audits every interaction against desk standards.</p>
     <span class="small muted">Today's recording: ${QA.data.lines.length} lines · ${fmtT(QA.data.lines[0].t)}–${fmtT(QA.data.lines.at(-1).t)} · audited against a manual review of ${ev.interactionsTrue} interactions</span></div><div class="mascot">🎙️</div></div>
   <div class="tab">${[["scorecard","Scorecard"],["pipeline","Pipeline"],["agreement","Agreement vs manual audit"],["own","Try your own transcript"],["traya","Why this maps to Traya"]].map(([k,l])=>`<button class="${QA.tab===k?"on":""}" onclick="QA.tab='${k}';render()">${l}</button>`).join("")}</div>`;
@@ -3061,8 +3074,7 @@ const BUILD_TIMELINE = [
 function vBuild(){
   const who = w => w==="human"?`<span class="chip brand">Human-led</span>`:w==="ai"?`<span class="chip ai">AI-built</span>`:`<span class="chip">Human + AI</span>`;
   const stats=[["25","concepts in the graph"],["23","named misconceptions"],["70","hand-written questions"],["5,500","generated questions verified"],["21","Error Detective cases"],["13+","published versions"]];
-  return `<div class="topbar">${S.onboarded?backBtn("Home","home"):"<span></span>"}<div class="row"><button class="btn ghost sm" onclick="go('audit')">🔎 Engine audit</button><button class="btn ghost sm" onclick="go('qa')">🎙️ Desk QA</button></div></div>
-  <div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Case study</span><h1>How we built Curio with AI</h1>
+  return `<div class="hero soft"><div class="col" style="gap:10px"><span class="eyebrow">Case study</span><h1>How we built Curio with AI</h1>
     <p class="muted">Built by two people working with Claude as a coding and content partner: a working adaptive tutor in hackathon hours, then a week of iteration. This page shows how we split the work, where we overruled the AI, and how we checked what it produced.</p></div><div class="mascot">🛠️</div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">${stats.map(([n,l])=>`<div class="card stat soft"><b>${n}</b><span class="small muted">${l}</span></div>`).join("")}</div>
   <div class="card soft col"><h2>How we split the work</h2><div class="grid g2">
@@ -3104,7 +3116,7 @@ function confetti(){
 /* ===== boot ===== */
 (() => {
   if (isAdminPath()) { view="admin"; render(); return; }
-  { const h0=location.hash.slice(1); if (["audit","build","qa"].includes(h0) || /\/(audit|build|qa)\/?$/.test(location.pathname)) { const p0=h0+location.pathname; view = /build/.test(p0) ? "build" : /qa/.test(p0) ? "qa" : "audit"; render(); return; } }
+  { const h0=location.hash.slice(1), r0=parseHash(h0), m0=location.pathname.match(/\/(audit|qa|build)\/?$/); if (r0.v==="lab" || m0) { view="lab"; P={tab: m0 ? m0[1] : r0.p.tab}; render(); return; } }
   const h=location.hash.slice(1), r=parseHash(h);
   if (S.onboarded && h && h!=="home" && !["quiz","report"].includes(r.v)) {
     try { history.replaceState(null,"","#home"); } catch(e){}
