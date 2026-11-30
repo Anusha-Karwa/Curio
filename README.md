@@ -7,11 +7,12 @@ Curio is an adaptive exam-prep companion for Class 10 Maths (CBSE). It keeps a m
 **Live:** https://curio-edu.vercel.app (everything is in one app)
 
 - **Students:** tap **"Load a sample student"** on the welcome screen to explore instantly.
-- **AI Lab** (in the menu, or **"Explore the AI Lab"** on the welcome screen, with no sign-up needed) has three tabs:
+- **AI Lab** (in the menu, or **"Explore the AI Lab"** on the welcome screen, with no sign-up needed) has two tabs:
   - **Engine audit**: an AI agent that audits Curio's own recommendation engine
   - **Desk QA**: transcript → interactions → speakers → audit → scorecard
-  - **How we built it**: the case study on building Curio with AI
 - **Teachers:** "Teacher login" at the bottom of the menu (demo: `teacher@curio.school` / `class10`).
+
+How it was built, and how AI was used along the way: [docs/CASE_STUDY.md](docs/CASE_STUDY.md).
 
 ---
 
@@ -74,7 +75,6 @@ src/
   app3.js        teacher login and dashboard
   audit.js       Engine Audit agent
   qa.js          Doubt-desk Auto QA pipeline
-  casestudy.js   "How we built Curio with AI"
   app3b.js       demo data and app boot
 scripts/build.py builds index.html (standalone) and dist/artifact.html
 ```
@@ -103,7 +103,7 @@ python3 scripts/build.py
 open index.html        # or: python3 -m http.server and visit http://localhost:8000
 ```
 
-**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin` to the app, and sends older `/audit`, `/qa` and `/build` links to the matching AI Lab tab.
+**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin` to the app, sends older `/audit` and `/qa` links to the matching AI Lab tab, and redirects `/build` to the homepage.
 
 ---
 

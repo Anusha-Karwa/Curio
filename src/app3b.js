@@ -23,7 +23,7 @@ function confetti(){
 /* ===== boot ===== */
 (() => {
   if (isAdminPath()) { view="admin"; render(); return; }
-  { const h0=location.hash.slice(1), r0=parseHash(h0), m0=location.pathname.match(/\/(audit|qa|build)\/?$/); if (r0.v==="lab" || m0) { view="lab"; P={tab: m0 ? m0[1] : r0.p.tab}; render(); return; } }
+  { const h0=location.hash.slice(1), r0=parseHash(h0), m0=location.pathname.match(/\/(audit|qa)\/?$/); if (r0.v==="lab" || m0) { view="lab"; P={tab: m0 ? m0[1] : r0.p.tab}; render(); return; } }
   const h=location.hash.slice(1), r=parseHash(h);
   if (S.onboarded && h && h!=="home" && !["quiz","report"].includes(r.v)) {
     try { history.replaceState(null,"","#home"); } catch(e){}

@@ -3,7 +3,7 @@ let view = "home", P = {}, MODAL = null, entering = false, ignoreHash = null;
 const NAV = [["home",ICON.home,"Home"],["learn",ICON.learn,"Learn"],["play",ICON.play,"Play"],["focus",ICON.focus,"Focus"],["plan",ICON.plan,"Plan"],["saved",ICON.saved,"Saved"],["rewards",ICON.gift,"Rewards"],["lab",ICON.lab,"AI Lab"]];
 const SUB = {game:"play", lesson:"learn", topic:"learn", formulas:"learn", cards:"learn", revise:"learn", battle:"play", sprint:"play"};
 const hashOf = (v,p={}) => (v==="lab") ? `lab-${p.tab||"audit"}` : (v==="game" && p.g) ? `game-${p.g}` : (["topic","formulas","cards","lesson"].includes(v) && p.t) ? `${v}-${p.t}` : v;
-function parseHash(h){ const lb=h.match(/^(?:lab-)?(audit|qa|build)$/); if (lb) return {v:"lab", p:{tab:lb[1]}}; if (h==="lab") return {v:"lab", p:{tab:"audit"}}; const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
+function parseHash(h){ if (/^(lab-)?build$/.test(h)) return {v:"home", p:{}}; const lb=h.match(/^(?:lab-)?(audit|qa)$/); if (lb) return {v:"lab", p:{tab:lb[1]}}; if (h==="lab") return {v:"lab", p:{tab:"audit"}}; const g=h.match(/^game-([a-z]+)$/); if (g && GAMES[g[1]]) return {v:"game", p:{g:g[1]}}; const m=h.match(/^(topic|formulas|cards|lesson)-([A-Z]+)$/); if (m && TOPICS[m[2]]) return {v:m[1], p:{t:m[2]}}; return {v: h||"home", p:{}}; }
 const isAdminPath = () => /\/admin\/?$/.test(location.pathname) || location.hash==="#admin";
 function go(v, params={}){
   MODAL = null; if (typeof REC_SOURCE!=="undefined") REC_SOURCE=null; view=v; P=params; entering=true;
@@ -43,7 +43,7 @@ function backBtn(label, v, p={}){ return `<button class="back" onclick="go('${v}
 function pills(){ return ""; }
 function render(){
   if (isAdminPath() && view!=="admin" && !render._admin) { render._admin=true; view="admin"; }
-  { const m=location.pathname.match(/\/(audit|qa|build)\/?$/); if (m && !render._lab) { render._lab=true; view="lab"; P={tab:m[1]}; } }
+  { const m=location.pathname.match(/\/(audit|qa)\/?$/); if (m && !render._lab) { render._lab=true; view="lab"; P={tab:m[1]}; } }
   if (!S.onboarded && !["quiz","report","admin","lab"].includes(view)) view = "onboard";
   renderNav();
   const fn = {home:vHome, onboard:vOnboard, learn:vLearn, topic:vTopic, quiz:vQuiz, report:vReport, revise:vRevise, formulas:vFormulas, cards:vCards, play:vPlay, battle:vBattle, sprint:vSprint, focus:vFocus, plan:vPlan, admin:vAdmin, lab:vLab, lesson:vLesson, saved:vSaved, game:vGame, rewards:vRewards}[view] || vHome;
@@ -209,13 +209,13 @@ function vTopic(){
 
 /* ---------- revise: separate formula sheet & flashcard pages ---------- */
 function vRevise(){ return vLearn(); }
-const LAB_TABS=[["audit","🔎 Engine audit","Is Curio's recommendation engine right? An agent that audits it."],["qa","🎙️ Desk QA","Turning a raw doubt-desk recording into a scorecard."],["build","📖 How we built it","The case study: building Curio with AI."]];
+const LAB_TABS=[["audit","🔎 Engine audit","Is Curio's recommendation engine right? An agent that audits it."],["qa","🎙️ Desk QA","Turning a raw doubt-desk recording into a scorecard."]];
 function vLab(){
   const tab=LAB_TABS.some(t=>t[0]===P.tab)?P.tab:"audit";
   return `<div class="topbar">${S.onboarded?backBtn("Home","home"):`<button class="back" onclick="go('onboard')">← Welcome</button>`}${S.onboarded?pills():""}</div>
-  <div class="col" style="gap:4px"><span class="eyebrow">AI Lab</span><h1>Behind Curio 🧪</h1><p class="muted">The AI systems that check Curio's own work, and the story of how it was built.</p></div>
+  <div class="col" style="gap:4px"><span class="eyebrow">AI Lab</span><h1>Behind Curio 🧪</h1><p class="muted">The AI systems that check Curio's own work: how good its recommendations are, and how well its doubt desk serves students.</p></div>
   <div class="labtabs">${LAB_TABS.map(([k,l,d])=>`<button class="labtab ${tab===k?"on":""}" onclick="go('lab',{tab:'${k}'})"><b>${l}</b><span class="tiny muted">${d}</span></button>`).join("")}</div>
-  ${tab==="audit"?vAudit():tab==="qa"?vQA():vBuild()}`;
+  ${tab==="qa"?vQA():vAudit()}`;
 }
 function vFormulas(){
   const t=P.t; if (!TOPICS[t]) return vRevise();

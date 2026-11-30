@@ -12,7 +12,7 @@ SRC = ROOT / "src"
 # Order matters: later files use globals defined by earlier ones; app3b.js boots the app.
 ORDER = ["data.js", "lessons.js", "app1.js", "gen.js", "app5.js", "games.js", "rewards.js",
          "app2a.js", "app2b.js", "app4.js", "app6.js", "app3.js", "audit.js", "qa.js",
-         "casestudy.js", "app3b.js"]
+         "app3b.js"]
 
 head = (SRC / "head.html").read_text()
 js = "\n".join((SRC / f).read_text() for f in ORDER)
