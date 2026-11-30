@@ -7,10 +7,9 @@ Curio is an adaptive exam-prep companion for Class 10 Maths (CBSE). It keeps a m
 **Live:** https://curio-edu.vercel.app (everything is in one app)
 
 - **Students:** tap **"Load a sample student"** on the welcome screen to explore instantly.
-- **AI Lab** (in the menu, or **"Explore the AI Lab"** on the welcome screen, with no sign-up needed) has two tabs:
+- **Teachers:** "Teacher login" at the bottom of the menu (demo: `teacher@curio.school` / `class10`). Besides the class dashboard, teachers get two AI tools as tabs:
   - **Engine audit**: an AI agent that audits Curio's own recommendation engine
   - **Desk QA**: transcript → interactions → speakers → audit → scorecard
-- **Teachers:** "Teacher login" at the bottom of the menu (demo: `teacher@curio.school` / `class10`).
 
 How it was built, and how AI was used along the way: [docs/CASE_STUDY.md](docs/CASE_STUDY.md).
 
@@ -36,14 +35,14 @@ How it was built, and how AI was used along the way: [docs/CASE_STUDY.md](docs/C
 - Booking doubt classes that appear on students' home screens
 
 ### Two AI systems built to audit and measure
-**Engine Audit (AI Lab → Engine audit)**: an evaluator agent over Curio's prescriptive recommendation engine.
+**Engine Audit (teacher dashboard → Engine audit)**: an evaluator agent over Curio's prescriptive recommendation engine.
 - Every recommendation is logged with mastery before and after
 - Funnel per recommendation source: recommended → started → completed → improved
 - 6 diagnostic checks (prerequisite blind spots, stuck loops, difficulty mismatch, forgetting, guess-inflated mastery, late-night drop-off), each with evidence and a root cause
 - Counterfactual replays estimate each fix's impact. **Agree & implement** switches the fix on in the live engine, with an approver and a change log
 - Includes a data-warehouse orchestration proposal (events → BigQuery → dbt → audit agent)
 
-**Doubt-desk Auto QA (AI Lab → Desk QA)**: a speech-to-insight pipeline.
+**Doubt-desk Auto QA (teacher dashboard → Desk QA)**: a speech-to-insight pipeline.
 - Splits one unlabelled transcript stream into separate interactions
 - Separates teacher and student with a 2-state hidden Markov model (word cues plus a turn-taking prior, Viterbi decoding)
 - Sets phone calls aside
@@ -103,7 +102,7 @@ python3 scripts/build.py
 open index.html        # or: python3 -m http.server and visit http://localhost:8000
 ```
 
-**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin` to the app, sends older `/audit` and `/qa` links to the matching AI Lab tab, and redirects `/build` to the homepage.
+**Deploy on Vercel:** import this repo with **Framework preset: Other**, no build command, and output directory `.` (the root). `vercel.json` routes `/admin` to the app, sends `/audit` and `/qa` to teacher login and then the matching tab, and redirects `/build` to the homepage.
 
 ---
 

@@ -136,19 +136,18 @@ const PAGE_HELP = {
   sprint:"Mental Maths Sprint: answer as many quick questions as you can in 30 seconds.",
   focus:"Focus room: a 25-minute Pomodoro with a 5-minute break. Switching tabs pauses the timer. You can also start a Google Meet to study with friends.",
   plan:"Plan shows your yearly activity timeline, recent sheets, this week's schedule and the month-by-month plan until boards.",
-  lab:"AI Lab has two tabs: Engine audit (an agent that checks whether Curio's study recommendations actually work) and Desk QA (turns a raw doubt-desk recording into a scorecard).",
   rewards:"Rewards: your ⚡ bolts wallet (1,000 ⚡ = ₹10), swap 🪙 coins into bolts, and a coupon shop (Crossword, Timezone, stationery, treats). Redeem a coupon and scratch the card to reveal your code.",
   saved:"Saved lists the topics and papers you've bookmarked, so you can jump straight back in.",
   report:"This is your report: score, concept-by-concept mastery, the questions you missed and where the understanding broke, plus a revision questionnaire made just for you.",
   quiz:"You're in a paper. Use the question boxes on the right to jump to any question: blue is current, green is answered, red is skipped or marked. Press Submit paper when you're done.",
 };
-const GUIDE_TEXT = `Curio is a learning website for Class 10 Maths (CBSE). Menu (left sidebar on desktop, bottom bar on phones): Home, Learn, Play, Focus, Plan, Saved, Rewards, AI Lab (Engine audit, Desk QA). Top-left bell = notifications (streak alerts, reviews due, foundation gaps, teacher classes). Bottom of sidebar: streak 🔥, coins 🪙 (bonus for passing papers 7/10+, games; 1 coin = 10 bolts), bolts ⚡ (+10 per correct answer, +2 per flashcard; 1,000 ⚡ = ₹10, spend on coupons like Crossword books or Timezone arcade on the Rewards page), one light/dark mode button, settings ⚙️ (reminder time, show Kuri, focus sound, demo controls), Teacher login.
+const GUIDE_TEXT = `Curio is a learning website for Class 10 Maths (CBSE). Menu (left sidebar on desktop, bottom bar on phones): Home, Learn, Play, Focus, Plan, Saved, Rewards. Teachers also get Engine audit and Desk QA inside the teacher dashboard. Top-left bell = notifications (streak alerts, reviews due, foundation gaps, teacher classes). Bottom of sidebar: streak 🔥, coins 🪙 (bonus for passing papers 7/10+, games; 1 coin = 10 bolts), bolts ⚡ (+10 per correct answer, +2 per flashcard; 1,000 ⚡ = ₹10, spend on coupons like Crossword books or Timezone arcade on the Rewards page), one light/dark mode button, settings ⚙️ (reminder time, show Kuri, focus sound, demo controls), Teacher login.
 Learn → chapter → lesson page (notes, worked examples with a step slider, common mistakes, Physics Wallah YouTube videos, bookmark, share) → 'Go to practice sheets' → chapter page with tabs: Papers (5 practice papers: answer shown after each question; 5 test papers: exam mode, unlock after scoring 7/10 on the matching practice paper), By difficulty (Easy, Medium, Hard, HOTS, Case-based; 5 quick correct answers raise the level), Concepts (practise a single concept), Formulas & flashcards.
 Papers are timed (practice 15 min, test 20 min). A question palette on the right lets you jump to any question: blue current, green answered, red skipped or marked for review. 'Hear it' explains the question in Hindi. Sure/Unsure/Guessing tags and 'Show your thinking' help Curio detect misconceptions.
 After a paper: a report with the missed questions, where the knowledge broke, root causes, an AI personal feedback, and an instant revision questionnaire; after revision you rate each concept 'I'm good at it' or 'Need more practice', which generates more questions.
 Credits: earned only when you score 7/10 or more on a paper (once per paper). Streak: solve at least one sheet a day. Daily review (Home) mixes due concepts from every chapter (spaced repetition). 'Practise weakest' lets you pick one chapter or all chapters.
 Play: Root Catcher, Error Detective, Trig Memory Match, Line Meet, Shadow Height, Class Battle, Mental Maths Sprint (30 s). Focus: 25-min Pomodoro, tab switching pauses the timer, Google Meet button. Plan: activity timeline (GitHub-style), recent sheets, weekly and yearly plan. Saved: bookmarked topics and papers.`;
-const NAVS = {lab:"AI Lab", rewards:"Rewards", home:"Home", learn:"Learn", play:"Play", focus:"Focus room", plan:"Plan", saved:"Saved", lesson:"the lesson", topic:"the chapter page", admin:"Teacher login"};
+const NAVS = {rewards:"Rewards", home:"Home", learn:"Learn", play:"Play", focus:"Focus room", plan:"Plan", saved:"Saved", lesson:"the lesson", topic:"the chapter page", admin:"Teacher login"};
 function localAnswer(q){
   const t=q.toLowerCase(), ct=continueTopic(), w=[...ALLTOPIC].sort((a,b)=>mastery(a)-mastery(b))[0];
   const has=(...k)=>k.some(x=>t.includes(x));
@@ -188,7 +187,7 @@ GUIDE: ${GUIDE_TEXT}
 CURRENT PAGE: ${view} (${PAGE_HELP[view]||""})
 STUDENT: ${S.name}, streak ${S.streak}, credits ${S.credits}, weakest concept ${CONCEPTS[w].n} ${pct(mastery(w))}%, ${dueConcepts().length} concepts due for review, local time ${new Date(now()).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}.
 QUESTION: ${text}
-Return ONLY JSON: {"reply": string, "page": one of "home","learn","lesson","topic","play","focus","plan","saved","rewards","lab","none"}`, {modelTier:"quick"});
+Return ONLY JSON: {"reply": string, "page": one of "home","learn","lesson","topic","play","focus","plan","saved","rewards","none"}`, {modelTier:"quick"});
       if (out && out.reply) { const ct=continueTopic(); const pg=out.page; ans={text:out.reply}; if (pg && pg!=="none" && pg!==view) ans.nav={label:`Take me to ${NAVS[pg]||pg}`, fn: (pg==="lesson"||pg==="topic") ? `go('${pg}',{t:'${ct}'})` : `go('${pg}')`}; }
     } catch(e){ ans=null; }
   }
